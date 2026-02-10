@@ -4,7 +4,7 @@ HB Scraper Core Engine v6.1
 Tüm kategoriler tarafından kullanılan ortak motor.
 Kullanım: from core import HBScraper
 """
-VERSION = "v6.2"
+VERSION = "v6.3"
 
 import json
 import os
@@ -113,6 +113,8 @@ class HBScraper:
         self._proxy_index = 0
         self._proxy_cooldowns = {}
         self._current_cookie = None
+        self._cookie_ts = None
+        self._cookie_use_count = 0
         self.conn = None
 
     # ─── PROXY ───
@@ -251,15 +253,24 @@ class HBScraper:
                 fcntl.flock(lf, fcntl.LOCK_UN)
 
     def read_cookie(self):
-        """Her istekte kuyruktan en taze cookie'yi al."""
+        """Cookie'yi birden fazla sayfada tekrar kullan, belirli aralıkla yenile."""
         self._request_count += 1
+        rotate_every = self.config.get("cookie_rotate_pages", 4)
 
+        # Mevcut cookie hala geçerli mi?
+        if self._current_cookie and self._cookie_ts:
+            age = (datetime.now() - self._cookie_ts).total_seconds()
+            if age < 90 and self._cookie_use_count < rotate_every:
+                self._cookie_use_count += 1
+                return self._current_cookie
+
+        # Yeni cookie al
         entry = self.pop_cookie_from_queue()
 
         if entry is None:
             # Kuyrukta yeni cookie yok → mevcut cookie'yi kullan
             if self._current_cookie:
-                print(f"[{self.cat}] 🍪 Kuyruk boş, mevcut cookie kullanılıyor")
+                self._cookie_use_count += 1
                 return self._current_cookie
             # Hiç cookie yok → bekle
             print(f"[{self.cat}] ⏳ Kuyruk boş, harvester bekleniyor...")
@@ -281,10 +292,16 @@ class HBScraper:
             pass
 
         self._current_cookie = "; ".join(f"{k}={v}" for k, v in entry["cookies"].items())
+        self._cookie_ts = datetime.now()
+        self._cookie_use_count = 1
         plat = self._current_profile["platform"] or ("Safari" if "safari" in self._current_profile["impersonate"] else "Firefox")
         print(f"[{self.cat}] 🍪 Yeni cookie | {plat}{age}")
 
         return self._current_cookie
+
+    def force_rotate_cookie(self):
+        """403 sonrası cookie'yi zorla yenile."""
+        self._cookie_use_count = 999
 
     # ─── HEADERS ───
     def _build_headers(self, prof, cookie_header, page=1):
@@ -322,7 +339,7 @@ class HBScraper:
     # ─── WARMUP ───
     def _warmup_request(self, prof, cookie_header, proxy_url, page):
         self._warmup_count += 1
-        if self._warmup_count % 3 != 1:
+        if self._warmup_count % 5 != 1:
             return
 
         is_safari = "safari" in prof["impersonate"].lower()
@@ -432,6 +449,7 @@ class HBScraper:
         # --- 403 retry ---
         if resp.status_code == 403:
             self.mark_proxy_hot(proxy_name)
+            self.force_rotate_cookie()
             for retry in range(5):
                 retry_proxy_url, retry_proxy_name = self.get_proxy()
                 retry_proxies = {"https": retry_proxy_url, "http": retry_proxy_url} if retry_proxy_url else None
