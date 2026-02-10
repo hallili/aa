@@ -4,7 +4,7 @@ HB Scraper Core Engine v6.1
 Tüm kategoriler tarafından kullanılan ortak motor.
 Kullanım: from core import HBScraper
 """
-VERSION = "v6.3"
+VERSION = "v6.4"
 
 import json
 import os
@@ -93,7 +93,7 @@ ACCEPT_LANGS = [
 ]
 
 COOKIE_QUEUE_FILE = "/tmp/hb_cookie_queue.json"
-MAX_COOKIE_AGE_SECS = 120
+MAX_COOKIE_AGE_SECS = 30
 
 
 # ──────────────────────────────────────────────
@@ -260,7 +260,7 @@ class HBScraper:
         # Mevcut cookie hala geçerli mi?
         if self._current_cookie and self._cookie_ts:
             age = (datetime.now() - self._cookie_ts).total_seconds()
-            if age < 90 and self._cookie_use_count < rotate_every:
+            if age < 25 and self._cookie_use_count < rotate_every:
                 self._cookie_use_count += 1
                 return self._current_cookie
 

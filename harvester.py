@@ -20,7 +20,7 @@ VERSION = "v3.0"
 
 COOKIE_QUEUE_FILE = "/tmp/hb_cookie_queue.json"
 BASE_COOKIES_FILE = "/tmp/hb_base_cookies.json"
-QUEUE_MAX = 30
+QUEUE_MAX = 5
 
 PROXY = {
     "server": "http://188.191.107.185:8080",
