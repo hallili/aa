@@ -4,7 +4,7 @@ HB Scraper Core Engine v6.1
 Tüm kategoriler tarafından kullanılan ortak motor.
 Kullanım: from core import HBScraper
 """
-VERSION = "v6.1"
+VERSION = "v6.2"
 
 import json
 import os
@@ -355,7 +355,7 @@ class HBScraper:
                 impersonate=prof["impersonate"], timeout=15,
             )
             print(f"[{self.cat}] 🌐 Warmup OK (sayfa {page})")
-            time.sleep(random.uniform(1.0, 2.5))
+            time.sleep(random.uniform(0.5, 1.5))
         except:
             pass
 
@@ -451,7 +451,7 @@ class HBScraper:
                 plat = retry_prof["platform"] or ("Safari" if "safari" in retry_prof["impersonate"] else "Firefox")
                 print(f"[{self.cat}] 🔄 Retry {retry+1}/5 → {retry_proxy_name} {plat} tls:{retry_prof['impersonate']}")
 
-                time.sleep(random.uniform(3, 6))
+                time.sleep(random.uniform(2, 4))
 
                 try:
                     resp = curl_requests.get(

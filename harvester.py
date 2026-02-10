@@ -94,11 +94,11 @@ AKAMAI_KEYS = {"_abck", "bm_sz", "ak_bmsc"}
 def human_like_behavior(page):
     try:
         page.mouse.move(random.randint(100, 800), random.randint(100, 500))
-        time.sleep(random.uniform(0.3, 0.8))
+        time.sleep(random.uniform(0.15, 0.4))
         page.mouse.wheel(0, random.randint(100, 300))
-        time.sleep(random.uniform(0.5, 1.0))
+        time.sleep(random.uniform(0.2, 0.5))
         page.mouse.wheel(0, -random.randint(50, 150))
-        time.sleep(random.uniform(0.3, 0.5))
+        time.sleep(random.uniform(0.15, 0.3))
     except:
         pass
 
@@ -106,7 +106,7 @@ def human_like_behavior(page):
 def harvest_akamai(page, url) -> dict:
     """Sadece Akamai cookie'lerini taze topla."""
     page.context.clear_cookies()
-    time.sleep(0.5)
+    time.sleep(0.3)
 
     page.goto(url, wait_until="domcontentloaded", timeout=30000)
     title = page.title()
@@ -126,7 +126,7 @@ def harvest_akamai(page, url) -> dict:
         else:
             raise Exception("Challenge 60sn'de çözülemedi")
     else:
-        time.sleep(2)
+        time.sleep(1)
 
     human_like_behavior(page)
     cookies = page.context.cookies()
@@ -275,7 +275,7 @@ def main():
                     fails = 0
 
             url_idx += 1
-            time.sleep(random.uniform(2, 4))
+            time.sleep(random.uniform(1, 2))
 
 
 if __name__ == "__main__":

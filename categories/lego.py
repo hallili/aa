@@ -31,8 +31,8 @@ CONFIG = {
     ],
 
     # --- Zamanlama ---
-    "scan_interval": 30,        # Turlar arası bekleme (sn)
-    "page_delay": (4, 7),       # Sayfalar arası bekleme (min, max sn)
+    "scan_interval": 10,        # Turlar arası bekleme (sn)
+    "page_delay": (2, 4),       # Sayfalar arası bekleme (min, max sn)
     "cookie_rotate_delay": (6, 10),  # Cookie değişim bekleme (min, max sn)
 
     # --- Stok Takip ---
